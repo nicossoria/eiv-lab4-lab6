@@ -42,6 +42,7 @@
 
 #include "bsp.h"
 #include "app.h"
+#include "screen.h"
 #include <stdbool.h>
 #include <stdint.h>
 /* === Macros definitions ====================================================================== */
@@ -51,24 +52,28 @@
 /* === Private variable declarations =========================================================== */
 
 /* === Private function declarations =========================================================== */
-
+void SysTick_Handler(void);
 /* === Public variable definitions ============================================================= */
+
+static volatile uint32_t ms_ticks = 0;
+static volatile uint32_t app_ticks = 0;
+board_t board;
 
 /* === Private variable definitions ============================================================ */
 
 /* === Private function implementation ========================================================= */
-
+void SysTick_Handler(void) {
+    ms_ticks++;
+    app_ticks++;
+    ScreenRefresh(board->screen);  // Muy seguido, para multiplexar bien
+    if (ms_ticks >= 1000) { 
+    {
+        ms_ticks = 0;
+    }
+}
+}
 /* === Public function implementation ========================================================= */
 
-/* Errores:
- - Display 4 lo toma como posicion 0, el 3 como posicion 2, el 2 como posicion 3 y el 1 como posicion 4.
- - Parpadea muy rapido y no lo hace 2 display a la vez.
-*/
-
-#include "bsp.h"
-#include "screen.h"
-#include <stdbool.h>
-#include <stdint.h>
 
 void Delay1ms(void) {
     for (volatile int i = 0; i < 8000; i++) {
@@ -77,18 +82,18 @@ void Delay1ms(void) {
 }
 
 int main(void) {
-    board_t board = AppInit();
-
+    board = AppInit();
+    
+    SystemCoreClockUpdate();
+    SysTick_Config(SystemCoreClock / 1000);
+    
     while (true) {
-        ScreenRefresh(board->screen);  // Muy seguido, para multiplexar bien
-        Delay1ms();
-
-        static uint8_t refresh_counter = 0;
-        refresh_counter++;
-        if (refresh_counter >= 20) {  // AppRun cada 20ms
-            AppRun(board);
-            refresh_counter = 0;
-        }
+    if (app_ticks>=20)
+    {
+        AppRun(board);
+        app_ticks=0;
+    }
+    
     }
 
     return 0;
