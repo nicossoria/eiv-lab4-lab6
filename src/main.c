@@ -61,11 +61,7 @@ board_t board;
 /* === Private variable definitions ============================================================ */
 
 /* === Private function implementation ========================================================= */
-/*void SysTick_Handler(void) {
-    ms_ticks++;
-    app_ticks++;
-    ScreenRefresh(board->screen);  // aqui refrescaremos la pantalla
-}*/
+
 /* === Public function implementation ========================================================= */
 
 int main(void) {
