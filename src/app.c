@@ -29,7 +29,6 @@ SPDX-License-Identifier: MIT
 
 /* === Macros definitions ========================================================================================== */
 
-#define TICKS_FOR_SECOND 6
 #define SNOOZE_TIME      5
 
 /* === Private data type declarations ============================================================================== */
@@ -49,12 +48,12 @@ typedef enum {
 static clock_t clock;
 
 /* === Public variable definitions ================================================================================= */
-
+bool time_set = false;
 /* === Public function definitions ============================================================================== */
 
 board_t AppInit() {
     board_t board = board_create();
-    clock = ClockCreate(TICKS_FOR_SECOND, SNOOZE_TIME);
+    clock = ClockCreate(SNOOZE_TIME);
 
     ScreenDisablePoint(board->screen, 0); 
     ScreenDisablePoint(board->screen, 2);
@@ -82,15 +81,7 @@ void AppRun(board_t board) {
     static bool alarm_active = false;
     static app_state_t state = STATE_CLOCK_RUNNING;
     static bool show_default = true;
-    static bool time_set = false;
 
-    ticks++;
-    if (ticks >= TICKS_FOR_SECOND) {
-        if (time_set) {
-            ClockNewTick(clock);
-        }
-        ticks = 0;
-    }
 
     switch (state) {
 
@@ -140,7 +131,7 @@ void AppRun(board_t board) {
 
         if (DigitalInputGetIsActive(board->set_time)) {
             hold_ticks_time++;
-            if (hold_ticks_time >= 3 * TICKS_FOR_SECOND) {
+            if (hold_ticks_time >= 3) {
                 state = STATE_SET_TIME_MINUTES;
                 ClockGetTime(clock, &current_time);
                 memcpy(&backup_time, &current_time, sizeof(clock_time_t));
@@ -153,7 +144,7 @@ void AppRun(board_t board) {
 
         if (DigitalInputGetIsActive(board->set_alarm)) {
             hold_ticks_alarm++;
-            if (hold_ticks_alarm >= 3 * TICKS_FOR_SECOND && time_set) {
+            if (hold_ticks_alarm >= 3 && time_set) {
                 state = STATE_SET_ALARM_MINUTES;
                 memcpy(&current_time, &alarm_time, sizeof(clock_time_t));
                 memcpy(&backup_alarm_time, &alarm_time, sizeof(clock_time_t));
@@ -187,7 +178,7 @@ void AppRun(board_t board) {
     case STATE_SET_TIME_MINUTES:
         {
             inactive_ticks++;
-            if (inactive_ticks >= 30 * TICKS_FOR_SECOND) {
+            if (inactive_ticks >= 30) {
                 ClockSetTime(clock, &backup_time);
                 state = STATE_CLOCK_RUNNING;
                 inactive_ticks = 0;
@@ -252,7 +243,7 @@ void AppRun(board_t board) {
 
         case STATE_SET_TIME_HOURS:{
             inactive_ticks++;
-            if (inactive_ticks >= 30 * TICKS_FOR_SECOND) {
+            if (inactive_ticks >= 30) {
                 ClockSetTime(clock, &backup_time);
                 state = STATE_CLOCK_RUNNING;
                 inactive_ticks = 0;
@@ -319,7 +310,7 @@ void AppRun(board_t board) {
         }
     case STATE_SET_ALARM_MINUTES:{
         inactive_ticks++;
-        if (inactive_ticks >= 30 * TICKS_FOR_SECOND) {
+        if (inactive_ticks >= 30) {
             memcpy(&alarm_time, &backup_alarm_time, sizeof(clock_time_t));
             state = STATE_CLOCK_RUNNING;
             inactive_ticks = 0;
@@ -382,7 +373,7 @@ void AppRun(board_t board) {
     }
     case STATE_SET_ALARM_HOURS:{
         inactive_ticks++;
-        if (inactive_ticks >= 30 * TICKS_FOR_SECOND) {
+        if (inactive_ticks >= 30) {
             memcpy(&alarm_time, &backup_alarm_time, sizeof(clock_time_t));
             state = STATE_CLOCK_RUNNING;
             inactive_ticks = 0;

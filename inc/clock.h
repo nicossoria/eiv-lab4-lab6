@@ -76,7 +76,7 @@ typedef struct clock_s * clock_t;
  * @param snooze Tiempo de posposición de la alarma en minutos.
  * @return clock_t Instancia creada del reloj.
  */
-clock_t ClockCreate(uint16_t tick_for_second, uint8_t snooze);
+clock_t ClockCreate(uint8_t snooze);
 
 /**
  * @brief Obtiene la hora actual del reloj.

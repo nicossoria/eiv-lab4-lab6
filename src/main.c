@@ -41,8 +41,9 @@
 /* === Headers files inclusions =============================================================== */
 
 #include "bsp.h"
-#include "app.h"
 #include "screen.h"
+#include "FreeRTOS.h"
+#include "task.h"
 #include <stdbool.h>
 #include <stdint.h>
 /* === Macros definitions ====================================================================== */
@@ -52,52 +53,27 @@
 /* === Private variable declarations =========================================================== */
 
 /* === Private function declarations =========================================================== */
-void SysTick_Handler(void);
+//void SysTick_Handler(void);
 /* === Public variable definitions ============================================================= */
 
-static volatile uint32_t ms_ticks = 0;
-static volatile uint32_t app_ticks = 0;
 board_t board;
 
 /* === Private variable definitions ============================================================ */
 
 /* === Private function implementation ========================================================= */
-void SysTick_Handler(void) {
+/*void SysTick_Handler(void) {
     ms_ticks++;
     app_ticks++;
-    ScreenRefresh(board->screen);  // Muy seguido, para multiplexar bien
-    if (ms_ticks >= 1000) { 
-    {
-        ms_ticks = 0;
-    }
-}
-}
+    ScreenRefresh(board->screen);  // aqui refrescaremos la pantalla
+}*/
 /* === Public function implementation ========================================================= */
 
-
-void Delay1ms(void) {
-    for (volatile int i = 0; i < 8000; i++) {
-        __asm("NOP");
-    }
-}
-
 int main(void) {
-    board = AppInit();
-    
     SystemCoreClockUpdate();
-    SysTick_Config(SystemCoreClock / 1000);
-    
-    while (true) {
-    if (app_ticks>=20)
-    {
-        AppRun(board);
-        app_ticks=0;
-    }
-    
-    }
-
-    return 0;
-
+    board = board_create();
+    App2Init(board);
+    vTaskStartScheduler();
+    for(;;);
 }
 
 /* === End of documentation ==================================================================== */

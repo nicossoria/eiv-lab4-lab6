@@ -109,7 +109,7 @@ void ScreenRefresh(screen_t screen);
  * @param divisor Controla la velocidad del parpadeo
  * @return 0 si fue exitoso, -1 si hubo error
  */
-int DisplayFlashDigit(screen_t self, uint8_t from, uint8_t to, uint8_t divisor);
+int DisplayFlashDigit(screen_t self, uint8_t from, uint8_t to, uint16_t divisor);
 
 
 /**
@@ -139,7 +139,7 @@ void ScreenDisablePoint(screen_t self, uint8_t digit);
  * @param divisor Controla la velocidad del parpadeo
  * @return 0 si fue exitoso, -1 si hubo error
  */
-int DisplayFlashPoints(screen_t self, uint8_t from, uint8_t to, uint8_t divisor);
+int DisplayFlashPoints(screen_t self, uint8_t from, uint8_t to, uint16_t divisor);
 
 /* === End of conditional blocks =================================================================================== */
 

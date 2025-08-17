@@ -43,6 +43,8 @@ extern "C" {
 
 /* === Public variable declarations ================================================================================ */
 
+extern bool time_set; /**< Variable que indica si la hora ha sido configurada */
+
 /* === Public function declarations ================================================================================ */
 
 /**

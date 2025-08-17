@@ -55,12 +55,11 @@ struct clock_s {
 
 /* === Public function definitions ============================================================================== */
 
-clock_t ClockCreate(uint16_t tick_for_second, uint8_t snooze) {
+clock_t ClockCreate(uint8_t snooze) {
     static struct clock_s self[1];
     memset(self, 0, sizeof(struct clock_s));
 
     self->clock_ticks=0;
-    self->ticks_for_seconds=tick_for_second;
     self->valid = false;
     self->snooze = snooze;
     self->alarm_enabled = false;
