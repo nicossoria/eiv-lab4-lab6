@@ -191,6 +191,15 @@ void StateTask(void * param) {
     }
 }
 
+void ClockTask(void * param) {
+    (void)param;
+    TickType_t last_wake_time = xTaskGetTickCount();
+    for (;;) {
+        ClockNewTick(my_clock);
+        vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(1000));
+    }
+}
+
 void App2Init(board_t board) {
     my_clock = ClockCreate(5);
     clock_time_t start_time = {0};
@@ -199,4 +208,5 @@ void App2Init(board_t board) {
     xTaskCreate(DisplayTask, "Display", 256, (void *)board, tskIDLE_PRIORITY + 2, NULL);
     xTaskCreate(KeyTask, "Key", 256, (void *)board, tskIDLE_PRIORITY + 2, NULL);
     xTaskCreate(StateTask, "State", 256, (void *)board, tskIDLE_PRIORITY + 1, NULL);
+    xTaskCreate(ClockTask, "Clock", 256, NULL, tskIDLE_PRIORITY + 1, NULL);
 }

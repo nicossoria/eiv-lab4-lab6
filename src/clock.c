@@ -66,6 +66,7 @@ clock_t ClockCreate(uint8_t snooze) {
     self->alarm_triggered = false;
     self->alarm_canceled = false;
     self->snooze_enabled = false;
+    self->ticks_for_seconds = 1;
     return self;
 }
 
