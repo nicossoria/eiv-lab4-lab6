@@ -129,6 +129,21 @@ void ScreenEnablePoint(screen_t self, uint8_t digit);
  */
 void ScreenDisablePoint(screen_t self, uint8_t digit);
 
+/**
+ * @brief Deshabilita el parpadeo de los dígitos
+ * 
+ * @param self  Instancia de pantalla
+ * @param digit Índice del dígito
+ */
+void ScreenDisableDigit(screen_t self, uint8_t digit);
+
+/**
+ * @brief Habilita el parpadeo de los dígitos
+ * 
+ * @param self Instancia de pantalla
+ * @param digit Índice del dígito
+ */
+void ScreenEnableDigit(screen_t self, uint8_t digit);
 
 /**
  * @brief Hace parpadear los puntos decimales de un rango de dígitos

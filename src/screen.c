@@ -54,6 +54,7 @@ struct screen_s {
 
     uint8_t value[SCREEN_MAX_DIGITS];
     bool point_enabled[SCREEN_MAX_DIGITS];
+    bool digit_enabled[SCREEN_MAX_DIGITS];
 };
 
 /* === Private function declarations =============================================================================== */
@@ -70,7 +71,6 @@ static const uint8_t IMAGES[10] = {
     SEGMENT_A | SEGMENT_B | SEGMENT_C | SEGMENT_D | SEGMENT_E | SEGMENT_F | SEGMENT_G, // 8
     SEGMENT_A | SEGMENT_B | SEGMENT_C | SEGMENT_D | SEGMENT_F | SEGMENT_G              // 9
 };
-
 
 /**
  * @brief Inicializa los pines asociados a los dígitos de la pantalla
@@ -101,6 +101,10 @@ screen_t ScreenCreate(uint8_t digits, screen_driver_t driver) {
         self->flashing_frecuency = 0;
         self->point_flash_count = 0;
         self->point_flash_frecuency = 0;
+        for (uint8_t i = 0; i < SCREEN_MAX_DIGITS; i++) {
+            self->digit_enabled[i] = true;
+            self->point_enabled[i] = false;
+        }
     }
     return self;
 }
@@ -144,6 +148,8 @@ void ScreenRefresh(screen_t self) {
     if (self->point_enabled[self->current_digit]) {
         segments |= SEGMENT_P;
     }
+    if (self->digit_enabled[self->current_digit]) {
+    }
 
     if (self->point_flash_frecuency) {
         if (self->point_flash_count < (self->point_flash_frecuency / 2)) {
@@ -153,11 +159,15 @@ void ScreenRefresh(screen_t self) {
         }
     }
 
-    self->driver->SegmentsUpdate(segments);
-    self->driver->DigitTurnOn(self->current_digit);
+    if (self->digit_enabled[self->current_digit]) {
+        self->driver->SegmentsUpdate(segments);
+        self->driver->DigitTurnOn(self->current_digit);
+    } else {
+        self->driver->SegmentsUpdate(0);
+    }
 }
 
-int DisplayFlashDigit(screen_t self, uint8_t from, uint8_t to, uint8_t divisor) {
+int DisplayFlashDigit(screen_t self, uint8_t from, uint8_t to, uint16_t divisor) {
     int result = 0;
     if (from > to || (from >= SCREEN_MAX_DIGITS) || (to >= SCREEN_MAX_DIGITS)) {
         result = -1;
@@ -174,6 +184,12 @@ int DisplayFlashDigit(screen_t self, uint8_t from, uint8_t to, uint8_t divisor) 
     return result;
 }
 
+void ScreenDisableDigit(screen_t self, uint8_t digit) {
+    if (self && digit < self->digits) {
+        self->digit_enabled[digit] = false;
+    }
+}
+
 void ScreenEnablePoint(screen_t self, uint8_t digit) {
     if (self && digit < self->digits) {
         self->point_enabled[digit] = true;
@@ -186,7 +202,13 @@ void ScreenDisablePoint(screen_t self, uint8_t digit) {
     }
 }
 
-int DisplayFlashPoints(screen_t self, uint8_t from, uint8_t to, uint8_t divisor) {
+void ScreenEnableDigit(screen_t self, uint8_t digit) {
+    if (self && digit < self->digits) {
+        self->digit_enabled[digit] = true;
+    }
+}
+
+int DisplayFlashPoints(screen_t self, uint8_t from, uint8_t to, uint16_t divisor) {
     int result = 0;
     if (from > to || (from >= SCREEN_MAX_DIGITS) || (to >= SCREEN_MAX_DIGITS)) {
         result = -1;

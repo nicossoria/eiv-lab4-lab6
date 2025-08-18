@@ -6,6 +6,7 @@
 #include "screen.h"
 
 typedef enum{
+    STATE_STARTUP,
     STATE_CLOCK_RUNNING,
     STATE_SET_MINUTES,
     STATE_SET_HOURS,
