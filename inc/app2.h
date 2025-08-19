@@ -10,6 +10,8 @@ typedef enum{
     STATE_CLOCK_RUNNING,
     STATE_SET_MINUTES,
     STATE_SET_HOURS,
+    STATE_ALARM_SET_MINUTES,
+    STATE_ALARM_SET_HOURS,
 } app_state_t;
 
 void App2Init(board_t board);
