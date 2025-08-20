@@ -11,6 +11,7 @@ static clock_time_t edit_alarm;
 static clock_t my_clock;
 static bool time_set = false;
 static bool alarm_set = false;
+static bool alarm_triggered = false;
 
 
 static void DisplayTask(void * param) {
@@ -219,6 +220,7 @@ static void StateTask(void * param) {
                 break;
 
             case STATE_CLOCK_RUNNING:
+                AlarmLedOff(board->alarm_led);
                 ScreenEnableDigit(board->screen, 0);
                 ScreenEnableDigit(board->screen, 1);
                 ScreenEnableDigit(board->screen, 2);
@@ -271,13 +273,65 @@ static void ClockTask(void * param) {
     }
 }
 
+void AlarmTask(void * param) {
+    board_t board = (board_t)param;
+    TickType_t last = xTaskGetTickCount();
+    clock_time_t now, alarm;
+
+    for(;;){
+        if (alarm_set){
+            ClockGetTime(my_clock, &now);
+            ClockGetAlarm(my_clock, &alarm);
+            if (now.time.hours[0] == alarm.time.hours[0] &&
+                now.time.hours[1] == alarm.time.hours[1] &&
+                now.time.minutes[0] == alarm.time.minutes[0] &&
+                now.time.minutes[1] == alarm.time.minutes[1]) {
+                if (!alarm_triggered) {
+                    alarm_triggered = true;
+                    AlarmLedOn(board->alarm_led);
+                }
+            }
+        }
+        if (alarm_triggered){
+            if(DigitalWasActive(board->accept)) {
+                uint8_t total_min = alarm.time.minutes[0] + alarm.time.minutes[1] * 10;
+                total_min = (total_min + 5) % 60;
+                alarm.time.minutes[0] = total_min % 10;
+                alarm.time.minutes[1] = total_min / 10;
+
+                if (total_min < (now.time.minutes[0] + now.time.minutes[1] * 10)) {
+                    uint8_t h = alarm.time.hours[0] + alarm.time.hours[1] * 10;
+                    h = (h + 1) % 24;
+                    alarm.time.hours[0] = h % 10;
+                    alarm.time.hours[1] = h / 10;
+                }
+                ClockSetAlarm(my_clock, &alarm);
+                alarm_triggered = false;
+                AlarmLedOff(board->alarm_led);
+            }
+
+            if (DigitalWasActive(board->cancel)) {
+                uint8_t h = alarm.time.hours[0] + alarm.time.hours[1] * 10;
+                uint8_t m = alarm.time.minutes[0] + alarm.time.minutes[1] * 10;
+                ClockSetAlarm(my_clock, &alarm);
+                alarm_triggered = false;
+                AlarmLedOff(board->alarm_led);
+            }
+        }
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(500));
+    }
+}
+
 void App2Init(board_t board) {
     my_clock = ClockCreate(5);
     clock_time_t start_time = {0};
     ClockSetTime(my_clock, &start_time);
 
+    AlarmLedOff(board->alarm_led);
+
     xTaskCreate(DisplayTask, "Display", 256, (void *)board, tskIDLE_PRIORITY + 2, NULL);
     xTaskCreate(KeyTask,     "Key",     512, (void *)board, tskIDLE_PRIORITY + 2, NULL);
     xTaskCreate(StateTask,   "State",   512, (void *)board, tskIDLE_PRIORITY + 1, NULL);
     xTaskCreate(ClockTask,   "Clock",   256, NULL,          tskIDLE_PRIORITY + 1, NULL);
+    xTaskCreate(AlarmTask,   "Alarm",   256, (void *)board, tskIDLE_PRIORITY + 1, NULL);
 }
